@@ -27,6 +27,7 @@ setup(
             'height_grid = strn_step.height_grid:main',
             'wheel_step_detector = strn_step.wheel_step_detector:main',
             'ground_grid = strn_step.ground_grid:main',
+            'pointcloud_profile = strn_step.pointcloud_profile:main',
         ],
     },
 )
