@@ -1,6 +1,6 @@
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, String
 import serial
 
 
@@ -12,6 +12,12 @@ class ToFSerialNode(Node):
         self.publisher = self.create_publisher(
             Bool,
             'tof_flag',
+            10
+        )
+
+        self.publisher = self.create_publisher(
+            String,
+            'tof_data',
             10
         )
 
@@ -33,6 +39,10 @@ class ToFSerialNode(Node):
                 errors='ignore'
             ).strip()
 
+            # STOP / GOと測距データを分離
+            parts = data.split(',', 1)
+            state = parts[0]
+
             if data == "STOP":
                 msg = Bool()
                 msg.data = True
@@ -45,6 +55,14 @@ class ToFSerialNode(Node):
                 msg.data = False
                 self.publisher.publish(msg)
                 self.get_logger().info('GO')
+
+            else:
+                return
+
+            # 測距データをPublish
+            data_msg = String()
+            data_msg.data = data
+            self.data_publisher.publish(data_msg)
 
 
 def main(args=None):
