@@ -397,20 +397,20 @@ class MotorDriverNode(Node):
         )
 
     def twist_cmd_callback(self, msg):
-        self.linear_vel_cmd = msg.linear.x
-        self.angular_vel_cmd = msg.angular.z
+        self.linear_vel_cmd = -msg.linear.x
+        self.angular_vel_cmd = -msg.angular.z
         self.got_twist_cmd = True
         self.last_subscribed_time = time.perf_counter()
 
     def vel_cmd_callback(self, msg):
-        self.left_vel_cmd = msg.data[0]
+        self.left_vel_cmd = -msg.data[0]
         self.right_vel_cmd = -msg.data[1]
         self.got_vel_cmd = True
         self.last_subscribed_time = time.perf_counter()
 
     def rpm_cmd_callback(self, msg):
-        self.left_rpm_cmd = msg.data[0]
-        self.right_rpm_cmd = -msg.data[1]
+        self.left_rpm_cmd = -msg.data[0]
+        self.right_rpm_cmd = msg.data[1]
         self.got_vel_rpm_cmd = True
         self.last_subscribed_time = time.perf_counter()
 
@@ -569,14 +569,35 @@ class MotorDriverNode(Node):
             self.L_CMD_REL_POS_HI, all_cmds_array, slave=self.ID
         )
 
+#    def calculate_odometry(self):
+  #      self.l_meter, self.r_meter = self.get_wheels_travelled()
+  #      self.l_meter = self.l_meter - self.l_meter_init
+  #      self.r_meter = (-1 * self.r_meter) - (-1 * self.r_meter_init)
+  #      vl = (self.l_meter - self.prev_l_meter) / self.period
+   #     vr = (self.r_meter - self.prev_r_meter) / self.period
+   
     def calculate_odometry(self):
         self.l_meter, self.r_meter = self.get_wheels_travelled()
-        self.l_meter = self.l_meter - self.l_meter_init
-        self.r_meter = (-1 * self.r_meter) - (-1 * self.r_meter_init)
+        self.l_meter = -(self.l_meter - self.l_meter_init)
+        self.r_meter = self.r_meter - self.r_meter_init
         vl = (self.l_meter - self.prev_l_meter) / self.period
         vr = (self.r_meter - self.prev_r_meter) / self.period
         Wl = vl / self.computation_left_wheel_radius
         Wr = vr / self.computation_right_wheel_radius
+        
+        """matrix = np.array(
+            [
+                [
+                    self.computation_right_wheel_radius / 2,
+                    self.computation_left_wheel_radius / 2,
+                ],
+                [
+                    self.computation_right_wheel_radius / self.wheels_base_width,
+                    -self.computation_left_wheel_radius / self.wheels_base_width,
+                ],
+            ]
+        )"""
+        
         matrix = np.array(
             [
                 [
@@ -589,6 +610,7 @@ class MotorDriverNode(Node):
                 ],
             ]
         )
+        
         vector = np.array([[Wr], [Wl]])
         input_vector = np.dot(matrix, vector)
         V = input_vector[0, 0]
