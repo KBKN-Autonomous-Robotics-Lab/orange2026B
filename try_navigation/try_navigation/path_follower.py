@@ -321,10 +321,10 @@ class PathFollower(Node):
         
         #set speed
         
-        speed_set = 0.7#55 AutoNav 1.10
+        speed_set = 1.0#55 AutoNav 1.10
         
         if 28 <= self.waypoint_number <=34:
-            speed_set = 0.30
+            speed_set = 0.50
          
         elif 23 <= self.waypoint_number <=26:
             speed_set = 0.5
