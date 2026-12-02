@@ -506,7 +506,7 @@ class PotentialAStar(Node):
         obs2 = make_obs(103, 105, 30, 68) # siyakusyoura kita
         obs3 = make_obs(105, 120, 67.2, 67.2) # siyakusyoura kita2
         obs4 = make_obs(0, 120, 100, 100) # siyakusyo nisi
-        obs5 = make_obs(74, 103, -17, -17) # siyakusyo iriguchi fukin (gps dame kukan)
+        obs5 = make_obs(74, 103, -17.7, -17.7) # siyakusyo iriguchi fukin (gps dame kukan)
         obs6 = make_obs(61.5, 47.5, -92, -248.5) # kakunin soko syuryokukan fukin
         obs7 = make_obs(43, 190, -252.5,-265.5) # yubinkyoku mae
         obs8 = make_obs(203,186.5, -280, -463) # nextage mae
