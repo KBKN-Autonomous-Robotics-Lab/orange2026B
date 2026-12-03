@@ -575,12 +575,14 @@ class PathFollower(Node):
             elif ~np.any(lh_obs) and np.any(rh_obs):   #右寄り　
                 speed = 0.25
                 if (
-                    (9999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
-                    or (999 <= self.waypoint_number <= 999 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
-                    or (999 <= self.waypoint_number <= 999 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
-                    or (999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
-                    or (999 <= self.waypoint_number <= 999 and 90 - self.angle_diff <= theta_z <= 90 + self.angle_diff)
-                    or (999 <= self.waypoint_number <= 999 and -20 - self.angle_diff <= theta_z <= -20 + self.angle_diff)
+                    ((249 <= self.waypoint_number <= 253) and (-120 <= theta_z <= -60))
+                        or (258 <= self.waypoint_number <= 273 and 10 - self.angle_diff <= theta_z <= 10 + self.angle_diff)
+                   #(9999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
+                    #or (999 <= self.waypoint_number <= 999 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
+                    #or (999 <= self.waypoint_number <= 999 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
+                    #or (999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
+                    #or (999 <= self.waypoint_number <= 999 and 90 - self.angle_diff <= theta_z <= 90 + self.angle_diff)
+                    #or (999 <= self.waypoint_number <= 999 and -20 - self.angle_diff <= theta_z <= -20 + self.angle_diff)
                 ): #1 3 5 6 7 8
                     target_theta = (target_rad) * (180 / math.pi)
                     print("!!!RH!!!! Befor target_theta[deg]:",target_theta)
