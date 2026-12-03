@@ -32,7 +32,7 @@ def generate_launch_description():
     waypoint_path = LaunchConfiguration('waypoint_path')
     declare_waypoint_arg = DeclareLaunchArgument(
         'waypoint_path',
-        default_value='kbkn_maps/waypoints/hosei/2025/nakaniwa_long.yaml',
+        default_value='kbkn_maps/waypoints/tsukuba/2026/tsukuba_kakunin.yaml',
         description='waypoint name'
     )
     #kbkn_maps/waypoints/tsukuba/2026/tsukuba_kakunin.yaml
@@ -40,7 +40,7 @@ def generate_launch_description():
     waypoint_start_index = LaunchConfiguration('waypoint_start_index')
     declare_waypoint_start_arg = DeclareLaunchArgument(
         'waypoint_start_index',
-        default_value= '380',
+        default_value= '0',
         description='waypoint start index'
     )
     
