@@ -147,45 +147,47 @@ class PathFollower(Node):
         self.e_n = 0;
         self.e_n1 = 0;
         self.k_p = 0.6;
-        self.k_d = 0.3;
+        self.k_d = 0.4;
 
-        self.max_acc = 0.1
-        self.max_dec = 0.3
+        #self.max_acc = 0.1
+        #self.max_dec = 0.3
         self.last_speed = 0.0
         
         self.stop_xy_test = [8, 10, -10, 10]
         self.stop_xy_test_flag = 1
         
         self.stop_xy = np.array([
-        
-        # xmin, xmax, ymin, ymax, stop_flag, signal_flag
-        # X: 北が正
-        # Y: 西が正
-        # 中庭テスト用
-    
-        #[-5.00, 5.00, 20.00, 21.00, 1.0, 0.0],#test
-        [ 46.20,  76.20,  -19.30,  -17.30, 1.0, 0.0], # 0  道路端1
-        [ 48.90,  78.90,  -49.30,  -47.30, 1.0, 0.0], # 1  道路端2
-        [ 50.70,  54.70, -135.00, -134.60, 1.0, 0.0], # 2  道路端3
-        [ 48.90,  52.90, -158.40, -158.00, 1.0, 0.0], # 3  道路端4
-        [109.60, 110.00, -256.90, -252.90, 1.0, 0.0], # 4  道路端5
-        [186.40, 186.80, -263.90, -259.90, 1.0, 0.0], # 5  信号前停止線1
-        [190.10, 194.10, -261.80, -261.40, 1.0, 0.0], # 6  信号前1
-        [131.70, 132.10, -466.00, -462.00, 1.0, 0.0], # 7  道路端6
-        [120.00, 120.40, -465.70, -461.70, 1.0, 0.0], # 8  道路端7
-        [197.49, 201.49, -294.16, -293.76, 1.0, 0.0], # 9  信号前停止線2
-        [190.30, 194.30, -280.30, -279.90, 1.0, 0.0], # 10 信号前2
-        [119.10, 119.50, -258.20, -254.20, 1.0, 0.0], # 11 道路端8
-        [ 46.90,  50.90, -166.20, -165.80, 1.0, 0.0], # 12 道路端9
-        [ 49.20,  53.20, -142.60, -142.20, 1.0, 0.0], # 13 道路端10
-        [ 60.90,  64.90,  -59.40,  -59.00, 1.0, 0.0], # 14 道路端11
-        [ 67.70,  71.70,  -26.50,  -26.10, 1.0, 0.0], # 15 道路端12
-        [ -0.20,   3.80,  -33.30,  -32.90, 1.0, 0.0], # 16 GOAL
 
-        [999, 999, 999, 999, 0.0, 0.0]
-    ])
+            # xmin, xmax, ymin, ymax, stop_flag, signal_flag
+            # X: 北が正
+            # Y: 西が正
+            # 横幅30m、奥行き2m
 
-        self.stop_num = 0;
+            # 停止確認済み
+           # [ 46.20,  76.20,  -19.30,  -17.30, 1.0, 0.0], # 0  道路端1
+           # [ 48.90,  78.90,  -49.30,  -47.30, 1.0, 0.0], # 1  道路端2
+
+            # 補正後
+           # [ 31.20,  61.20, -137.30, -135.30, 1.0, 0.0], # 2  道路端3
+           # [ 29.40,  59.40, -160.70, -158.70, 1.0, 0.0], # 3  道路端4
+           # [109.80, 110.80, -271.40, -241.40, 1.0, 0.0], # 4  道路端5
+           # [185.60, 187.60, -278.40, -248.40, 1.0, 0.0], # 5  信号前停止線1
+           # [170.60, 200.60, -264.10, -262.10, 1.0, 0.0], # 6  信号前1
+           # [127.90, 129.90, -480.50, -450.50, 1.0, 0.0], # 7  道路端6
+           # [116.20, 118.20, -480.20, -450.20, 1.0, 0.0], # 8  道路端7
+            [177.99, 207.99, -296.46, -294.46, 1.0, 0.0], # 9  信号前停止線2
+            [170.80, 200.80, -282.60, -280.60, 1.0, 0.0], # 10 信号前2
+            [118.30, 120.30, -272.70, -242.70, 1.0, 0.0], # 11 道路端8
+            [ 27.40,  57.40, -168.50, -166.50, 1.0, 0.0], # 12 道路端9
+            [ 29.70,  59.70, -144.90, -142.90, 1.0, 0.0], # 13 道路端10
+            [ 41.40,  71.40,  -61.70,  -59.70, 1.0, 0.0], # 14 道路端11
+            [ 48.20,  78.20,  -28.80,  -26.80, 1.0, 0.0], # 15 道路端12
+            [-19.70,  10.30,  -35.60,  -33.60, 1.0, 0.0], # 16 GOAL
+
+            [999, 999, 999, 999, 0.0, 0.0]               # 終端
+        ])
+
+        self.stop_num = 0
         
         #obs
         self.obs_points = np.array([[],[],[],[]])
@@ -307,7 +309,7 @@ class PathFollower(Node):
         ##################################################################
         
         ################### Straight Waypoint ############################
-        if 191 <= self.waypoint_number <= 192:# or 0 <= self.waypoint_number <= 5:
+        if 999 <= self.waypoint_number <= 999:# or 0 <= self.waypoint_number <= 5:
             target_waypoint = path[:,-1]
             relative_point_x = target_waypoint[0] - position_x
             relative_point_y = target_waypoint[1] - position_y
@@ -323,10 +325,9 @@ class PathFollower(Node):
         
         speed_set = 0.7#55 AutoNav 1.10
         
-        if 28 <= self.waypoint_number <=34:
-            speed_set = 0.30
-         
-        elif 23 <= self.waypoint_number <=26:
+        if 31 <= self.waypoint_number <=40:
+            speed_set = 0.30        
+        elif 26 <= self.waypoint_number <=29:
             speed_set = 0.5
             
         speed = speed_set
@@ -513,7 +514,7 @@ class PathFollower(Node):
         #-----------------------jam process-----------------
         now = self.get_clock().now()
         if np.any(c_jam_obs):
-            if (73 <= self.waypoint_number <= 74) or (self.waypoint_number == 45) or (136 <= self.waypoint_number <= 137) or (190 <= self.waypoint_number <= 192) or (176 <= self.waypoint_number <= 176):
+            if (103 <= self.waypoint_number <= 108) or (self.waypoint_number == 999):
                 # jam条件 active でないこと none_jam_timer から 5s 経っていること）
                 if not self.jam_active:
                     none_elapsed = (now - self.none_jam_timer).nanoseconds / 1e9
@@ -573,12 +574,14 @@ class PathFollower(Node):
             elif ~np.any(lh_obs) and np.any(rh_obs):   #右寄り　
                 speed = 0.25
                 if (
-                    (180 <= self.waypoint_number <= 200 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
-                    or (139 <= self.waypoint_number <= 143 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
-                    or (146 <= self.waypoint_number <= 151 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
-                    or (179 <= self.waypoint_number <= 188 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
-                    or (198 <= self.waypoint_number <= 208 and 90 - self.angle_diff <= theta_z <= 90 + self.angle_diff)
-                    or (33 <= self.waypoint_number <= 35 and -20 - self.angle_diff <= theta_z <= -20 + self.angle_diff)
+                    ((249 <= self.waypoint_number <= 253) and (-120 <= theta_z <= -60))
+                        or (258 <= self.waypoint_number <= 273 and 10 - self.angle_diff <= theta_z <= 10 + self.angle_diff)
+                   #(9999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
+                    #or (999 <= self.waypoint_number <= 999 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
+                    #or (999 <= self.waypoint_number <= 999 and 0 - self.angle_diff <= theta_z <= 0 + self.angle_diff)
+                    #or (999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
+                    #or (999 <= self.waypoint_number <= 999 and 90 - self.angle_diff <= theta_z <= 90 + self.angle_diff)
+                    #or (999 <= self.waypoint_number <= 999 and -20 - self.angle_diff <= theta_z <= -20 + self.angle_diff)
                 ): #1 3 5 6 7 8
                     target_theta = (target_rad) * (180 / math.pi)
                     print("!!!RH!!!! Befor target_theta[deg]:",target_theta)
@@ -591,14 +594,14 @@ class PathFollower(Node):
                     print("!!!RH!!!! After target_theta[deg]:",target_theta)
           
             
-            elif np.any(lh_obs) and (23 <= self.waypoint_number <= 26 and (-120 <= theta_z <= -60)):
+            elif np.any(lh_obs) and (26 <= self.waypoint_number <= 29 and (-120 <= theta_z <= -60)):
                 speed = 0.25
                 target_theta = (target_rad) * (180 / math.pi)
                 print("!!!LH!!!! Befor target_theta[deg]:",target_theta)
                 lh_obs_close = min(lh_obs[1,:]) # y0 lh min
                 lh_dist = -0.65 # 0.65
                 if self.waypoint_number==25:
-                    lh_dist = -0.40 # 0.65
+                    lh_dist = -0.50 # 0.65
                 cy = cf
                 cx = lh_obs_close + lh_dist
                 target_rad = math.atan2(cx, cf)
@@ -609,9 +612,9 @@ class PathFollower(Node):
             elif np.any(lh_obs) and ~np.any(rh_obs):  #左寄り 11 <= self.waypoint_number <= 12 \ 
                 speed = 0.25
                 if (
-                    (150 <= self.waypoint_number <= 170 and (-120 <= theta_z <= -60))
-                    or (162 <= self.waypoint_number <= 168 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
-                    or (172 <= self.waypoint_number <= 175 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
+                    (999 <= self.waypoint_number <= 999 and (-120 <= theta_z <= -60))
+                    or (999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
+                    or (999 <= self.waypoint_number <= 999 and ((-150 - self.angle_diff <= theta_z <= -150) or (150  <= theta_z <= 150 + self.angle_diff)))
                     ):    #2 4
                     target_theta = (target_rad) * (180 / math.pi)
                     print("!!!LH!!!! Befor target_theta[deg]:",target_theta)
@@ -681,7 +684,7 @@ class PathFollower(Node):
         pos = np.array([self.position_x, self.position_y])
         if self.back_time is not None:
             if np.linalg.norm(pos - self.back_pos) < 0.10 and now_s - self.back_time < 3.0:
-                last_speed = -0.1
+                last_speed = -0.2
                 target_rad_pd = 0.0
             else:
                 self.back_time = None

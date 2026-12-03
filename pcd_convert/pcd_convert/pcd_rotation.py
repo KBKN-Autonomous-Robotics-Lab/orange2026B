@@ -43,8 +43,8 @@ class PcdRotation(Node):
         self.MID360_HIGHT = 700/1000; #hight position[m] 0.9508604675798957
             
         #上下反転  LiDAR init
-        self.THETA_INIT_X = 180.5 #[deg]
-        self.THETA_INIT_Y = 2.663 #[deg] 2.663001576990896
+        self.THETA_INIT_X = 180 #[deg]
+        self.THETA_INIT_Y = -0.5 #[deg] 2.663001576990896
         self.THETA_INIT_Z = 0 #[deg]
         
         #initialize calibration

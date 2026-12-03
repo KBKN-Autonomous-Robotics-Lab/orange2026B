@@ -14,15 +14,15 @@ motor_driver_node:
     ###############################
 
     # Distance between Wheels
-    wheels_base_width: 0.25 #0.6048 # meter 1, 0.57 2, 
+    wheels_base_width: 0.354 #0.6048 # meter 1, 0.57 2, 
     # Motor automatically stops if no topics are received for a certain period of time
     callback_timeout: 0.5 # seconds
 
     # Time to reach target position
-    set_accel_time_left: 700 # ms
-    set_accel_time_right: 700 # ms
-    set_decel_time_left: 700 # ms
-    set_decel_time_right: 700 # ms
+    set_accel_time_left: 500 # ms
+    set_accel_time_right: 500 # ms
+    set_decel_time_left: 500 # ms
+    set_decel_time_right: 500 # ms
 
     # Maximum rpm
     max_left_rpm: 160
