@@ -216,6 +216,13 @@ class PathFollower(Node):
         # stop line
         self.stop_line = None
 
+        # stop_obs
+        self.stop_x_min = 0.3
+        self.stop_x_max = 1.0
+        self.stop_y_min = -0.3
+        self.stop_y_max = 0.3
+
+
     # actionリクエストの受信時に呼ばれる(tuika)
     def listener_callback(self, goal_handle):
         global navigation_status
@@ -271,6 +278,37 @@ class PathFollower(Node):
     
     def stopline_callback(self, msg):
         self.stop_line = msg.data
+
+
+    def stop_obs_range(self):
+        marker = Marker()
+
+        marker.header.frame_id = "odom"  
+        marker.header.stamp = self.get_clock().now().to_msg()
+
+        marker.ns = "stop_obs_range"
+        marker.id = 3   # ← human=0, stop_line=1 にする
+
+        marker.type = Marker.CUBE
+        marker.action = Marker.ADD
+
+        # 中心
+        marker.scale.x = (self.stop_x_max + self.stop_x_min) / 2
+        marker.scale.y = (self.stop_y_max + self.stop_y_min) / 2
+        marker.scale.z = 0.05
+
+        # サイズ
+        marker.scale.x = (self.stop_x_max - self.stop_x_min)
+        marker.scale.y = (self.stop_y_max - self.stop_y_min)
+        marker.scale.z = 0.02
+
+        # 色（青にすると区別しやすい）
+        marker.color.r = 0.0
+        marker.color.g = 0.0
+        marker.color.b = 1.0
+        marker.color.a = 0.4
+
+        self.marker_pub.publish(marker)
         
     def robot_ctrl(self):
         self.get_logger().info('0.05秒ごとに車両制御を実行')
@@ -718,6 +756,7 @@ class PathFollower(Node):
         
         self.cmd_vel_publisher.publish(twist_msg)
         #self.get_logger().info('Publishing cmd_vel: linear.x = %f, angular.z = %f : %f deg' % (twist_msg.linear.x, twist_msg.angular.z, math.degrees(twist_msg.angular.z)))
+        self.stop_obs_range()
         
     def set_target_rad(self, path, position_x, position_y, target_dist, theta_x, theta_y, theta_z):
         path_x_diff = path[0,:] - position_x
@@ -867,6 +906,8 @@ class PathFollower(Node):
         ch_obs = self.pcd_serch(points, 1.0,1.3,-0.4,0.4)
 
         c_jam_obs = self.pcd_serch(points, 0.0,2.0,-0.6,0.6,0.6,1.0) #1.0,1.3,-0.4,0.4 #1.0,2.0,-0.8,0.8
+
+        stop_obs = self.pcd_serch(points, self.stop_x_min, self.stop_x_max, self.stop_y_min, self.stop_y_max)
             
         self.r_near_obs = r_near_obs
         self.l_near_obs = l_near_obs
