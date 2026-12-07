@@ -15,7 +15,7 @@ class ToFSerialNode(Node):
             10
         )
 
-        self.publisher = self.create_publisher(
+        self.data_publisher = self.create_publisher(
             String,
             'tof_data',
             10
@@ -27,7 +27,7 @@ class ToFSerialNode(Node):
             timeout=0.1
         )
 
-        self.timer = self.create_timer(0.05, self.read_serial)
+        self.timer = self.create_timer(0, self.read_serial)
 
         self.get_logger().info('ToF serial node started')
 
@@ -38,10 +38,14 @@ class ToFSerialNode(Node):
                 'utf-8',
                 errors='ignore'
             ).strip()
+            """
+            if not data:
+                return
 
             # STOP / GOと測距データを分離
-            parts = data.split(',', 1)
-            state = parts[0]
+            parts = data.split(',')
+            state = parts[0].strip()
+            """
 
             if data == "STOP":
                 msg = Bool()
@@ -55,15 +59,18 @@ class ToFSerialNode(Node):
                 msg.data = False
                 self.publisher.publish(msg)
                 self.get_logger().info('GO')
-
+            """
             else:
+                self.get_logger().info('not data')
                 return
-
+            
             # 測距データをPublish
             data_msg = String()
             data_msg.data = data
             self.data_publisher.publish(data_msg)
-
+            """
+        #else:
+            #self.get_logger().info('not data')
 
 def main(args=None):
     rclpy.init(args=args)

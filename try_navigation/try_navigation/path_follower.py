@@ -273,18 +273,6 @@ class PathFollower(Node):
         target_rad = math.atan2(relative_point_rot[1], relative_point_rot[0])
         target_theta = (target_rad) * (180 / math.pi)
         
-        ################### Straight Waypoint ############################
-        if 191 <= self.waypoint_number <= 192:# or 0 <= self.waypoint_number <= 5:
-            target_waypoint = path[:,-1]
-            relative_point_x = target_waypoint[0] - position_x
-            relative_point_y = target_waypoint[1] - position_y
-            relative_point = np.vstack((relative_point_x, relative_point_y, target_waypoint[2]))
-            relative_point_rot, t_point_rot_matrix = rotation_xyz(relative_point, theta_x, theta_y, -theta_z)
-            #relative_point_rot, t_point_rot_matrix = rotation_xyz(relative_point, theta_x, theta_y, -reverse_theta_z)
-            target_rad = math.atan2(relative_point_rot[1], relative_point_rot[0])
-            target_theta = (target_rad) * (180 / math.pi)
-        ##################################################################
-        
         
         #set speed
         
@@ -310,9 +298,9 @@ class PathFollower(Node):
         c_obs_near = ( -50<obs_theta) * (obs_theta<  50) * (obs_dist<0.5)
         c_obs_back = ( -50<obs_theta) * (obs_theta<  50) * (obs_dist<0.4)
 
-               
+            
         if np.any(r_obs) and np.any(l_obs) and ~np.any(c_obs) :
-            speed = 0.25
+            speed = 0.1
             #target_theta = 0
             #target_rad = target_theta/180*math.pi
             target_rad, target_theta = self.set_target_rad(path, position_x, position_y, self.target_dist_near, theta_x, theta_y, theta_z)
@@ -348,11 +336,11 @@ class PathFollower(Node):
                 #target_rad = -lim_steer/180*math.pi
             #self.get_logger().info('ccccccccccccccccc c_obs_near rrrrrrrrrrrrrrr')
         elif np.any(c_obs_near) :
-            speed = -0.10
+            speed = 0.10
             target_rad, target_theta = self.set_target_rad(path, position_x, position_y, self.target_dist_near, theta_x, theta_y, theta_z)
             #self.get_logger().info('ccccccccccccccccc c_obs_near ccccccccccccccc')
         elif np.any(c_obs) :
-            speed = 0.20 # autonav 0.30
+            speed = 0.10 # autonav 0.30
             target_rad, target_theta = self.set_target_rad(path, position_x, position_y, self.target_dist_near, theta_x, theta_y, theta_z)
             #self.get_logger().info('dddddddddd speed down ddddddddddd')
         
@@ -454,10 +442,10 @@ class PathFollower(Node):
                     print("!!!RH!!!! After target_theta[deg]:",target_theta)
           
             
-            elif np.any(lh_obs) and (1 <= self.waypoint_number <= 26):
+            elif np.any(lh_obs) and (23 <= self.waypoint_number <= 26):
                 speed = 0.10
                 target_theta = (target_rad) * (180 / math.pi)
-                print("!!!LH!!!! Befor target_theta[deg]:",target_theta)
+                #print("!!!LH!!!! Befor target_theta[deg]:",target_theta)
                 lh_obs_close = min(lh_obs[1,:]) # y0 lh min
                 lh_dist = -0.65 # 0.65
                 if self.waypoint_number==25:
@@ -467,7 +455,7 @@ class PathFollower(Node):
                 target_rad = math.atan2(cx, cf)
                 #self.publish_wall_target(cf, cx, 'lh')
                 target_theta = (target_rad) * (180 / math.pi)
-                print("!!!LH!!!! After target_theta[deg]:",target_theta)
+                #print("!!!LH!!!! After target_theta[deg]:",target_theta)
             
             elif np.any(lh_obs) and ~np.any(rh_obs):  #左寄り 11 <= self.waypoint_number <= 12 \ 
                 speed = 0.25
@@ -488,7 +476,8 @@ class PathFollower(Node):
             
             #elif ~np.any(rh_obs) and ~np.any(lh_obs):
             #    speed = 0.25
-                           
+
+
         #====================== tof stop (tanaka sotsuron) ======================
         if navigation_status == "GO":
             if self.use_tof_flag == 1:
@@ -499,6 +488,19 @@ class PathFollower(Node):
                     self.stop_flag = 0
                     self.get_logger().info('Nothing detect. stop_flag == 0')
         #========================================================================
+
+        ################### Straight Waypoint ############################
+
+        if 0 <= self.waypoint_number <= 192:# or 0 <= self.waypoint_number <= 5:
+            target_waypoint = path[:,-1]
+            relative_point_x = target_waypoint[0] - position_x
+            relative_point_y = target_waypoint[1] - position_y
+            relative_point = np.vstack((relative_point_x, relative_point_y, target_waypoint[2]))
+            relative_point_rot, t_point_rot_matrix = rotation_xyz(relative_point, theta_x, theta_y, -theta_z)
+            #relative_point_rot, t_point_rot_matrix = rotation_xyz(relative_point, theta_x, theta_y, -reverse_theta_z)
+            target_rad = math.atan2(relative_point_rot[1], relative_point_rot[0])
+            target_theta = (target_rad) * (180 / math.pi)
+        ##################################################################        
 
         lim_steer = 20
         #lim_steer = 30 24/11/29 ok
@@ -546,7 +548,8 @@ class PathFollower(Node):
             twist_msg.linear.x = 0.0  # 前進速度 (m/s)
             twist_msg.angular.z = 0.0  # 角速度 (rad/s)
             
-        
+
+
         self.cmd_vel_publisher.publish(twist_msg)
         #self.get_logger().info('Publishing cmd_vel: linear.x = %f, angular.z = %f : %f deg' % (twist_msg.linear.x, twist_msg.angular.z, math.degrees(twist_msg.angular.z)))
         
