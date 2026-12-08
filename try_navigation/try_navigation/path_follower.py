@@ -248,7 +248,8 @@ class PathFollower(Node):
         self.stop_line = msg.data
 
     def get_tof_flag(self, msg):
-        self.tof_stopflag = msg.data
+        if navigation_status == "GO":
+            self.tof_stopflag = msg.data
            
     def robot_ctrl(self):
         #self.get_logger().info('0.05秒ごとに車両制御を実行')

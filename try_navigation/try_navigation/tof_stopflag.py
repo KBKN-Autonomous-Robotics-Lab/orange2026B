@@ -27,7 +27,7 @@ class ToFSerialNode(Node):
             timeout=0.1
         )
 
-        self.timer = self.create_timer(0, self.read_serial)
+        self.timer = self.create_timer(0.05, self.read_serial)
 
         self.get_logger().info('ToF serial node started')
 

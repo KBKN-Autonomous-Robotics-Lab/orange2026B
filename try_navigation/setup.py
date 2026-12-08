@@ -62,6 +62,7 @@ setup(
             'marker_utils = try_navigation.marker_utils:main',
             'pcd_buffer = try_navigation.pcd_buffer:main',
             'tof_stopflag = try_navigation.tof_stopflag:main',
+            'pub_tofflag_and_toflog = try_navigation.pub_tofflag_and_toflog:main',
 
         ],
     },
