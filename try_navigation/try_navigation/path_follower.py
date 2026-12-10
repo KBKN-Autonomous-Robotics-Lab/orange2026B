@@ -192,6 +192,9 @@ class PathFollower(Node):
         self.use_tof_flag = 1 #(1:use, 0:not use)
         self.tof_stopflag = None
 
+        # tof log start flag
+        self.tof_logs_started = False
+
     # actionリクエストの受信時に呼ばれる(tuika)
     def listener_callback(self, goal_handle):
         global navigation_status
@@ -201,7 +204,12 @@ class PathFollower(Node):
         self.stop_flag = goal_handle.request.a
         print(f"stop_flag set to: {self.stop_flag}")
         navigation_status = "GO"
-        self.get_tof_logs_flag = "Start"
+        if not self.tof_logs_started:
+            msg = String()
+            msg.data = "Start"
+            self.tof_logs_publisher.publish(msg)
+
+            self.tof_logs_started = True
         
         # フィードバックの返信
         for i in range(1):
@@ -214,7 +222,6 @@ class PathFollower(Node):
         goal_handle.succeed()
         result = StopFlag.Result()
         result.sum = goal_handle.request.a + goal_handle.request.b  # 結果の計算
-        self.tof_logs_publisher.publish(get_tof_logs)
         return result         
         
     def get_path(self, msg):

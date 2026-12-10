@@ -19,9 +19,44 @@ class ToFLoggerNode(Node):
         self.log_dir = Path.home() / 'ros2_ws' / 'tof_logs'
         self.log_dir.mkdir(parents=True, exist_ok=True)
 
+        # ログ記録状態
+        self.logging_enabled = False
+
+        # CSV関連
+        self.file = None
+        self.writer = None
+        self.file_path = None
+
+        # 経過時間計測
+        self.start_time = None
+
+        qos = QoSProfile(depth=100)
+
+        # ToFデータ購読
+        self.tof_subscription = self.create_subscription(
+            String,
+            'tof_data',
+            self.tof_callback,
+            qos
+        )
+
+        # ログ開始指令購読
+        self.flag_subscription = self.create_subscription(
+            String,
+            'get_logs_flag',
+            self.flag_callback,
+            qos
+        )
+
+        self.get_logger().info(
+            'ToF Logger started. Waiting for Start command.'
+        )
+
+    def create_csv(self):
+
         # ファイル名に日時を付ける
         filename = datetime.now().strftime(
-            'tof_log_12_01.csv'
+            'tof_log_%Y%m%d_%H%M%S.csv'
         )
 
         self.file_path = self.log_dir / filename
@@ -35,46 +70,18 @@ class ToFLoggerNode(Node):
 
         self.writer = csv.writer(self.file)
 
-        # 経過時間計測
-        self.start_time = time.monotonic()
-
-        # CSVヘッダー作成
+        # CSVヘッダー
         header = [
-            'timestamp',
-            'elapsed_time',
             'state',
-            'frame',
-            'validCount',
             'ratio255',
-            'a',
-            'b',
-            'c',
-            'mean_error',
             'SSE_calib',
             'up_obs_count',
             'down_obs_count',
-            'cal_error_count',
-            'detectCount',
-            'stopFlag'
-        ]
-
-        # 実測距離64個
-        header += [
-            f'd_{i}_{j}'
-            for i in range(8)
-            for j in range(8)
-        ]
-
-        # 地面モデルとの残差64個
-        header += [
-            f'residual_calib_{i}_{j}'
-            for i in range(8)
-            for j in range(8)
         ]
 
         # 測距ステータス64個
         header += [
-            f'status_{i}_{j}'
+            f'error_{i}_{j}'
             for i in range(8)
             for j in range(8)
         ]
@@ -82,36 +89,112 @@ class ToFLoggerNode(Node):
         self.writer.writerow(header)
         self.file.flush()
 
-        # Topic購読
-        qos = QoSProfile(depth=100)
-
-        self.subscription = self.create_subscription(
-            String,
-            'tof_data',
-            self.tof_callback,
-            qos
-        )
+        self.start_time = time.monotonic()
 
         self.get_logger().info(
-            f'ToF Logger started: {self.file_path}'
+            f'CSV logging started: {self.file_path}'
         )
+
+    def flag_callback(self, msg):
+
+        # Startを受信したらログ記録開始
+        if msg.data == 'Start':
+
+            # すでに記録中なら何もしない
+            if self.logging_enabled:
+                return
+
+            self.create_csv()
+            self.logging_enabled = True
+
+            self.get_logger().info('Received Start command.')
 
     def tof_callback(self, msg):
 
+        # Startを受信するまでは記録しない
+        if not self.logging_enabled:
+            return
+
         # カンマで分割
-        data = msg.data.split(',')
+        data = msg.data.strip().split(',')
+
+        # 最後のカンマによる空要素を削除
+        if data and data[-1] == '':
+            data.pop()
+
+        # STOP / GOの確認
+        state = data[0].strip() if data else ''
+
+        if state not in ['STOP', 'GO']:
+            return
 
         # データ数の確認
-        # state 1 + その他205 = 206
-        if len(data) != 206:
+        if len(data) != 69:
             self.get_logger().warning(
-                f'Invalid data length: {len(data)} (expected 206)'
+                f'Invalid data length: {len(data)} (expected 69)'
             )
             return
 
-        # STOP / GOの確認
-        state = data[0]
+        # CSVに保存するデータ
+        row = data
 
+        # CSVに1行追加
+        self.writer.writerow(row)
+        self.file.flush()
+        
+    """
+    def create_csv(self):
+
+        filename = datetime.now().strftime(
+            'tof_log_%Y%m%d_%H%M%S.csv'
+        )
+
+        self.file_path = self.log_dir / filename
+
+        self.file = open(
+            self.file_path,
+            'w',
+            newline='',
+            encoding='utf-8'
+        )
+
+        self.writer = csv.writer(self.file)
+
+        # CSVヘッダー
+        self.writer.writerow([
+            'timestamp',
+            'state'
+        ])
+
+        self.file.flush()
+
+        self.get_logger().info(
+            f'CSV logging started: {self.file_path}'
+        )
+
+    def flag_callback(self, msg):
+
+        if msg.data == 'Start':
+
+            if self.logging_enabled:
+                return
+
+            self.create_csv()
+            self.logging_enabled = True
+
+            self.get_logger().info(
+                'Received Start command.'
+            )
+
+    def tof_callback(self, msg):
+
+        # Startを受信するまでは記録しない
+        if not self.logging_enabled:
+            return
+
+        state = msg.data.strip()
+
+        # STOP / GO以外は記録しない
         if state not in ['STOP', 'GO']:
             return
 
@@ -120,33 +203,25 @@ class ToFLoggerNode(Node):
             timespec='milliseconds'
         )
 
-        elapsed_time = time.monotonic() - self.start_time
-
-        # CSVに保存するデータ
-        row = [
+        # CSVに保存
+        self.writer.writerow([
             timestamp,
-            round(elapsed_time, 3)
-        ]
+            state
+        ])
 
-        # XIAOから受信した全データ
-        row.extend(data)
-
-        # CSVに1行追加
-        self.writer.writerow(row)
-
-        # データ消失を抑えるため書き込みを確定
         self.file.flush()
-
+        
     def destroy_node(self):
 
-        if hasattr(self, 'file') and not self.file.closed:
+        if self.file is not None and not self.file.closed:
             self.file.close()
+
             self.get_logger().info(
                 f'CSV saved: {self.file_path}'
             )
 
         super().destroy_node()
-
+    """
 
 def main(args=None):
 
@@ -167,4 +242,3 @@ def main(args=None):
 
 if __name__ == '__main__':
     main()
-

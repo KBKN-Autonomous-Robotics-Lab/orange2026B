@@ -38,23 +38,21 @@ class ToFSerialNode(Node):
                 'utf-8',
                 errors='ignore'
             ).strip()
-            """
+
             if not data:
                 return
 
             # STOP / GOと測距データを分離
-            parts = data.split(',')
-            state = parts[0].strip()
-            """
+            state = data.split(',')[0].strip()
 
-            if data == "STOP":
+            if state == "STOP":
                 msg = Bool()
                 msg.data = True
                 self.publisher.publish(msg)
 
                 self.get_logger().info('STOP')
             
-            elif data == "GO":
+            elif state == "GO":
                 msg = Bool()
                 msg.data = False
                 self.publisher.publish(msg)
@@ -63,12 +61,13 @@ class ToFSerialNode(Node):
             else:
                 self.get_logger().info('not data')
                 return
+            """
             
             # 測距データをPublish
             data_msg = String()
             data_msg.data = data
             self.data_publisher.publish(data_msg)
-            """
+            
         #else:
             #self.get_logger().info('not data')
 
