@@ -87,7 +87,8 @@ class PathFollower(Node):
         # Publisherを作成
         self.cmd_vel_publisher = self.create_publisher(geometry_msgs.Twist, 'cmd_vel', qos_profile) #set publish pcd topic name
         self.pcd_test_publisher = self.create_publisher(sensor_msgs.PointCloud2, 'pcd_test_global', qos_profile) 
-        self.pcd_jam_publisher = self.create_publisher(sensor_msgs.PointCloud2, 'pcd_jam', qos_profile) 
+        self.pcd_jam_publisher = self.create_publisher(sensor_msgs.PointCloud2, 'pcd_jam', qos_profile)
+        self.tof_logs_publisher = self.create_publisher(String, 'get_logs_flag', qos_profile) 
         #self.marker_pub = self.create_publisher(MarkerArray, 'wall_follow_markers', 10)
 
         #パラメータ init
@@ -200,6 +201,7 @@ class PathFollower(Node):
         self.stop_flag = goal_handle.request.a
         print(f"stop_flag set to: {self.stop_flag}")
         navigation_status = "GO"
+        self.get_tof_logs_flag = "Start"
         
         # フィードバックの返信
         for i in range(1):
@@ -212,6 +214,7 @@ class PathFollower(Node):
         goal_handle.succeed()
         result = StopFlag.Result()
         result.sum = goal_handle.request.a + goal_handle.request.b  # 結果の計算
+        self.tof_logs_publisher.publish(get_tof_logs)
         return result         
         
     def get_path(self, msg):

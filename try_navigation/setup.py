@@ -63,6 +63,7 @@ setup(
             'pcd_buffer = try_navigation.pcd_buffer:main',
             'tof_stopflag = try_navigation.tof_stopflag:main',
             'pub_tofflag_and_toflog = try_navigation.pub_tofflag_and_toflog:main',
+            'get_tof_logs = try_navigation.get_tof_logs:main',
 
         ],
     },
